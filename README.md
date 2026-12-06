@@ -279,6 +279,17 @@ schema rather than automatically modifying it.
 
 Database schema changes must therefore be applied separately.
 
+### Login Credentials
+
+StockFlow provides two predefined user accounts:
+
+| Role | Username | Password |
+|---|---|---|
+| Administrator | `admin` | Value of `ADMIN_PASSWORD` in `.env` |
+| Staff | `staff` | Value of `STAFF_PASSWORD` in `.env` |
+
+**Note:** Usernames are fixed and case-sensitive. Passwords can be configured through the `.env` file before starting the application.
+
 ## 13. Author
 
 Prajwol Shrestha
