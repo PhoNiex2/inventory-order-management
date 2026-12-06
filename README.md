@@ -283,7 +283,3 @@ Database schema changes must therefore be applied separately.
 
 Prajwol Shrestha
 
-BSc (Hons) Computing
-Dublin Business School
-
-Module: Advanced Web Development
