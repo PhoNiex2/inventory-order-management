@@ -1,0 +1,558 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Create Purchase Order | InventoryMS</title>
+
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <style>
+    .order-container {
+      max-width: 1000px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .page-heading {
+      font-size: 28px;
+      font-weight: 700;
+      color: #263b55;
+    }
+
+    .order-card {
+      background: white;
+      border-radius: 10px;
+      padding: 30px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+
+    .section-heading {
+      font-size: 19px;
+      font-weight: 600;
+      color: #263b55;
+    }
+
+    .form-label {
+      font-weight: 600;
+      color: #34495e;
+    }
+
+    .form-control,
+    .form-select {
+      padding: 10px 12px;
+    }
+
+    .item {
+      background: #f8f9fc;
+      border: 1px solid #e2e6ea;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 15px;
+    }
+
+    .item-heading {
+      font-size: 17px;
+      font-weight: 600;
+      color: #263b55;
+    }
+
+    .order-summary {
+      background: #f8f9fa;
+      border: 1px solid #e2e6ea;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .total-amount {
+      font-size: 25px;
+      font-weight: 700;
+      color: #198754;
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 576px) {
+      .order-container {
+        padding: 0 12px;
+      }
+
+      .order-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Shared Navigation -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="order-container">
+
+  <!-- Header -->
+  <div class="mb-4">
+
+    <h1 class="page-heading mb-1">
+      Create Purchase Order
+    </h1>
+
+    <p class="text-muted mb-0">
+      Select a supplier and add products to your purchase order.
+    </p>
+
+  </div>
+
+  <div class="order-card">
+
+    <form th:action="@{/purchase-orders}"
+          th:object="${purchaseOrderRequest}"
+          method="post">
+
+      <!-- Supplier Section -->
+      <h2 class="section-heading mb-3">
+        Supplier Information
+      </h2>
+
+      <div class="mb-4">
+
+        <label for="supplierId" class="form-label">
+          Supplier
+        </label>
+
+        <select id="supplierId"
+                th:field="*{supplierId}"
+                class="form-select"
+                th:classappend="${#fields.hasErrors('supplierId')}
+                            ? 'is-invalid' : ''"
+                required>
+
+          <option value="">
+            Select Supplier
+          </option>
+
+          <option th:each="supplier : ${suppliers}"
+                  th:value="${supplier.id}"
+                  th:text="${supplier.name}">
+          </option>
+
+        </select>
+
+        <div class="invalid-feedback"
+             th:if="${#fields.hasErrors('supplierId')}"
+             th:errors="*{supplierId}">
+        </div>
+
+        <a th:href="@{/suppliers/new}"
+           class="d-inline-block mt-2 text-decoration-none">
+          + Add New Supplier
+        </a>
+
+      </div>
+
+      <hr class="my-4">
+
+      <!-- Order Items -->
+      <div class="d-flex justify-content-between
+                        align-items-center flex-wrap gap-2 mb-3">
+
+        <h2 class="section-heading mb-0">
+          Order Items
+        </h2>
+
+        <span class="badge text-bg-secondary"
+              id="itemCount">
+                    1 Product
+                </span>
+
+      </div>
+
+      <div id="orderItems">
+
+        <div class="item"
+             th:each="item, stat : *{items}">
+
+          <div class="d-flex justify-content-between
+                                align-items-center mb-3">
+
+            <h3 class="item-heading mb-0"
+                th:text="'Product ' + ${stat.count}">
+              Product 1
+            </h3>
+
+            <button type="button"
+                    class="btn btn-sm btn-outline-danger"
+                    onclick="removeProduct(this)">
+              Remove
+            </button>
+
+          </div>
+
+          <div class="row">
+
+            <!-- Product -->
+            <div class="col-md-5 mb-3">
+
+              <label class="form-label">
+                Product
+              </label>
+
+              <select th:field="*{items[__${stat.index}__].productId}"
+                      class="form-select"
+                      th:classappend="${#fields.hasErrors('items[' + stat.index + '].productId')}
+                                        ? 'is-invalid' : ''"
+                      required>
+
+                <option value="">
+                  Select Product
+                </option>
+
+                <option th:each="product : ${products}"
+                        th:value="${product.id}"
+                        th:text="${product.name}">
+                </option>
+
+              </select>
+
+              <div class="invalid-feedback"
+                   th:if="${#fields.hasErrors('items[' + stat.index + '].productId')}"
+                   th:errors="*{items[__${stat.index}__].productId}">
+              </div>
+
+            </div>
+
+            <!-- Quantity -->
+            <div class="col-md-3 mb-3">
+
+              <label class="form-label">
+                Quantity
+              </label>
+
+              <input type="number"
+                     min="1"
+                     step="1"
+                     required
+                     th:field="*{items[__${stat.index}__].quantity}"
+                     class="form-control quantity-input"
+                     th:classappend="${#fields.hasErrors('items[' + stat.index + '].quantity')}
+                                       ? 'is-invalid' : ''"
+                     placeholder="Quantity"
+                     oninput="calculateTotal()">
+
+              <div class="invalid-feedback"
+                   th:if="${#fields.hasErrors('items[' + stat.index + '].quantity')}"
+                   th:errors="*{items[__${stat.index}__].quantity}">
+              </div>
+
+            </div>
+
+            <!-- Unit Price -->
+            <div class="col-md-4 mb-3">
+
+              <label class="form-label">
+                Unit Price (€)
+              </label>
+
+              <input type="number"
+                     min="0.01"
+                     step="0.01"
+                     required
+                     th:field="*{items[__${stat.index}__].unitPrice}"
+                     class="form-control price-input"
+                     th:classappend="${#fields.hasErrors('items[' + stat.index + '].unitPrice')}
+                                       ? 'is-invalid' : ''"
+                     placeholder="0.00"
+                     oninput="calculateTotal()">
+
+              <div class="invalid-feedback"
+                   th:if="${#fields.hasErrors('items[' + stat.index + '].unitPrice')}"
+                   th:errors="*{items[__${stat.index}__].unitPrice}">
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Line Total -->
+          <div class="text-end">
+
+                        <span class="text-muted small">
+                            Line Total:
+                        </span>
+
+            <strong class="line-total">
+              €0.00
+            </strong>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Add Product -->
+      <button type="button"
+              class="btn btn-outline-success mt-2"
+              onclick="addProduct()">
+        + Add Another Product
+      </button>
+
+      <!-- Item Validation -->
+      <div class="alert alert-danger mt-3"
+           th:if="${#fields.hasErrors('items')}">
+
+        <p class="mb-0" th:errors="*{items}"></p>
+
+      </div>
+
+      <!-- Global Validation -->
+      <div class="alert alert-danger mt-3"
+           th:if="${#fields.hasGlobalErrors()}">
+
+        <p class="mb-1"
+           th:each="error : ${#fields.globalErrors()}"
+           th:text="${error}">
+        </p>
+
+      </div>
+
+      <hr class="my-4">
+
+      <!-- Order Summary -->
+      <div class="order-summary mb-4">
+
+        <h2 class="section-heading mb-3">
+          Order Summary
+        </h2>
+
+        <div class="d-flex justify-content-between mb-2">
+
+          <span>Total Products</span>
+
+          <strong id="summaryItems">
+            1
+          </strong>
+
+        </div>
+
+        <div class="d-flex justify-content-between mb-2">
+
+          <span>Total Units</span>
+
+          <strong id="totalUnits">
+            0
+          </strong>
+
+        </div>
+
+        <hr>
+
+        <div class="d-flex justify-content-between
+                            align-items-center flex-wrap gap-2">
+
+          <strong>Estimated Order Total</strong>
+
+          <span class="total-amount"
+                id="grandTotal">
+                        €0.00
+                    </span>
+
+        </div>
+
+        <p class="text-muted small mt-2 mb-0">
+          The total is calculated from the quantities
+          and unit prices entered above.
+        </p>
+
+      </div>
+
+      <!-- Actions -->
+      <div class="form-actions">
+
+        <button type="submit"
+                class="btn btn-success">
+          Create Purchase Order
+        </button>
+
+        <a th:href="@{/purchase-orders}"
+           class="btn btn-outline-secondary">
+          Cancel
+        </a>
+
+      </div>
+
+    </form>
+
+  </div>
+
+</main>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<script>
+
+  // Update product numbering and form field indices
+  function reindexProducts() {
+
+    const container = document.getElementById("orderItems");
+    const items = container.querySelectorAll(".item");
+
+    items.forEach((item, index) => {
+
+      const heading = item.querySelector("h3");
+
+      if (heading) {
+        heading.textContent = "Product " + (index + 1);
+      }
+
+      item.querySelectorAll("input, select").forEach(field => {
+
+        if (field.name) {
+          field.name = field.name.replace(
+                  /items\[\d+\]/,
+                  "items[" + index + "]"
+          );
+        }
+
+        if (field.id) {
+          field.id = field.id.replace(
+                  /items\d+/,
+                  "items" + index
+          );
+        }
+
+      });
+
+    });
+
+    calculateTotal();
+  }
+
+
+  // Add another product
+  function addProduct() {
+
+    const container = document.getElementById("orderItems");
+    const original = container.querySelector(".item");
+
+    if (!original) {
+      return;
+    }
+
+    const clone = original.cloneNode(true);
+
+    // Clear copied values and validation states
+    clone.querySelectorAll("input, select").forEach(field => {
+      field.value = "";
+      field.classList.remove("is-invalid");
+    });
+
+    // Remove copied validation messages
+    clone.querySelectorAll(".invalid-feedback").forEach(error => {
+      error.remove();
+    });
+
+    // Reset line total
+    const lineTotal = clone.querySelector(".line-total");
+
+    if (lineTotal) {
+      lineTotal.textContent = "€0.00";
+    }
+
+    container.appendChild(clone);
+
+    reindexProducts();
+  }
+
+
+  // Remove a product
+  function removeProduct(button) {
+
+    const container = document.getElementById("orderItems");
+    const items = container.querySelectorAll(".item");
+
+    if (items.length <= 1) {
+
+      alert("A purchase order must contain at least one product.");
+      return;
+    }
+
+    const productSection = button.closest(".item");
+
+    productSection.remove();
+
+    reindexProducts();
+  }
+
+
+  // Calculate order totals
+  function calculateTotal() {
+
+    const items = document.querySelectorAll("#orderItems .item");
+
+    let totalCents = 0;
+    let totalUnits = 0;
+
+    items.forEach(item => {
+
+      const quantityInput = item.querySelector(".quantity-input");
+      const priceInput = item.querySelector(".price-input");
+
+      const quantity = Number(quantityInput.value);
+      const price = Number(priceInput.value);
+
+      let lineCents = 0;
+
+      if (
+              Number.isInteger(quantity) &&
+              quantity > 0 &&
+              Number.isFinite(price) &&
+              price > 0
+      ) {
+        lineCents = Math.round(quantity * price * 100);
+        totalCents += lineCents;
+        totalUnits += quantity;
+      }
+
+      item.querySelector(".line-total").textContent =
+              "€" + (lineCents / 100).toFixed(2);
+
+    });
+
+    document.getElementById("grandTotal").textContent =
+            "€" + (totalCents / 100).toFixed(2);
+
+    document.getElementById("totalUnits").textContent =
+            totalUnits;
+
+    document.getElementById("summaryItems").textContent =
+            items.length;
+
+    document.getElementById("itemCount").textContent =
+            items.length + (items.length === 1 ? " Product" : " Products");
+
+  }
+
+  // Calculate totals when the page loads
+  document.addEventListener("DOMContentLoaded", calculateTotal);
+
+</script>
+
+</body>
+</html>

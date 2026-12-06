@@ -4,6 +4,7 @@ package ie.project.inventoryordermanagement.controller;
 import ie.project.inventoryordermanagement.entity.Product;
 import ie.project.inventoryordermanagement.service.ProductService;
 import ie.project.inventoryordermanagement.service.CategoryService;
+import ie.project.inventoryordermanagement.exception.DuplicateResourceException;
 
 import jakarta.validation.Valid;
 
@@ -25,6 +26,18 @@ public class ProductController {
 
         this.productService = productService;
         this.categoryService = categoryService;
+    }
+
+    // Display products that need restocking
+    @GetMapping("/low-stock")
+    public String showLowStockProducts(Model model) {
+
+        model.addAttribute(
+                "products",
+                productService.getLowStockProducts()
+        );
+
+        return "products/low-stock";
     }
 
     // Display all products
@@ -54,7 +67,25 @@ public class ProductController {
             return "products/form";
         }
 
-        productService.createProduct(product);
+        try {
+            productService.createProduct(product);
+
+        } catch (DuplicateResourceException ex) {
+
+            result.rejectValue(
+                    "sku",
+                    "product.sku.duplicate",
+                    ex.getMessage()
+            );
+
+            model.addAttribute(
+                    "categories",
+                    categoryService.getAllCategories()
+            );
+
+            return "products/form";
+        }
+
         return "redirect:/products";
     }
 
@@ -79,7 +110,25 @@ public class ProductController {
             return "products/form";
         }
 
-        productService.updateProduct(id, product);
+        try {
+            productService.updateProduct(id, product);
+
+        } catch (DuplicateResourceException ex) {
+
+            result.rejectValue(
+                    "sku",
+                    "product.sku.duplicate",
+                    ex.getMessage()
+            );
+
+            model.addAttribute(
+                    "categories",
+                    categoryService.getAllCategories()
+            );
+
+            return "products/form";
+        }
+
         return "redirect:/products";
     }
 

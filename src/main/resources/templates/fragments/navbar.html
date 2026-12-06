@@ -1,0 +1,137 @@
+
+<!DOCTYPE html>
+<html lang="en"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Navigation</title>
+</head>
+
+<body>
+
+<nav th:fragment="navbar"
+     class="navbar navbar-expand-lg navbar-dark bg-dark">
+
+  <div class="container-fluid">
+
+    <!-- Application Name -->
+    <a class="navbar-brand"
+       th:href="@{/dashboard}">
+      InventoryMS
+    </a>
+
+    <!-- Mobile Menu Button -->
+    <button class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#mainNavbar"
+            aria-controls="mainNavbar"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+
+      <span class="navbar-toggler-icon"></span>
+
+    </button>
+
+    <!-- Navigation Content -->
+    <div class="collapse navbar-collapse"
+         id="mainNavbar">
+
+      <!-- Navigation Links -->
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
+        <!-- Dashboard -->
+        <li class="nav-item">
+          <a class="nav-link"
+             th:href="@{/dashboard}">
+            Dashboard
+          </a>
+        </li>
+
+        <!-- Products -->
+        <li class="nav-item">
+          <a class="nav-link"
+             th:href="@{/products}">
+            Products
+          </a>
+        </li>
+
+        <!-- Categories - Admin Only -->
+        <li class="nav-item"
+            sec:authorize="hasRole('ADMIN')">
+          <a class="nav-link"
+             th:href="@{/categories}">
+            Categories
+          </a>
+        </li>
+
+        <!-- Suppliers - Admin Only -->
+        <li class="nav-item"
+            sec:authorize="hasRole('ADMIN')">
+          <a class="nav-link"
+             th:href="@{/suppliers}">
+            Suppliers
+          </a>
+        </li>
+
+        <!-- Stock Management -->
+        <li class="nav-item">
+          <a class="nav-link"
+             th:href="@{/stock}">
+            Stock Management
+          </a>
+        </li>
+
+        <!-- Purchase Orders -->
+        <li class="nav-item">
+          <a class="nav-link"
+             th:href="@{/purchase-orders}">
+            Purchase Orders
+          </a>
+        </li>
+
+      </ul>
+
+
+      <!-- Logged-in Username and Role -->
+      <span class="navbar-text text-light me-3">
+        Signed in as
+
+
+        <span sec:authorize="hasRole('ADMIN')"
+          class="badge bg-primary ms-1">
+          Admin
+        </span>
+
+        <span sec:authorize="hasRole('STAFF')"
+          class="badge bg-secondary ms-1">
+          Staff
+        </span>
+      </span>
+
+      <!-- Logout Button -->
+      <form th:action="@{/logout}"
+            method="post"
+            class="d-flex align-items-center">
+
+        <input type="hidden"
+               th:name="${_csrf.parameterName}"
+               th:value="${_csrf.token}">
+
+        <button type="submit"
+                class="btn btn-outline-danger btn-sm">
+          Logout
+        </button>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</nav>
+
+</body>
+</html>

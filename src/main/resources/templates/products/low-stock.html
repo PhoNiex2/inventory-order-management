@@ -1,0 +1,386 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Low Stock Alerts | InventoryMS</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <!-- Shared CSS -->
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <style>
+    .low-stock-container {
+      max-width: 1300px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .page-heading {
+      color: #263b55;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .summary-box {
+      background: #fff;
+      border-radius: 12px;
+      padding: 22px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .summary-label {
+      font-size: 13px;
+      color: #6c757d;
+    }
+
+    .summary-number {
+      font-size: 29px;
+      font-weight: 700;
+      color: #263b55;
+    }
+
+    .alert-card {
+      background: #fff;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .alert-table {
+      margin-bottom: 0;
+    }
+
+    .alert-table thead th {
+      background: #263b55;
+      color: white;
+      padding: 15px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .alert-table tbody td {
+      padding: 17px 14px;
+      vertical-align: middle;
+      border-bottom: 1px solid #edf0f3;
+    }
+
+    .product-name {
+      font-weight: 700;
+      color: #263b55;
+    }
+
+    .sku-text {
+      font-size: 12px;
+      color: #6c757d;
+    }
+
+    .stock-quantity {
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .status-badge {
+      font-size: 12px;
+      padding: 8px 11px;
+    }
+
+    .stock-progress {
+      height: 8px;
+      min-width: 100px;
+      background: #e9ecef;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .stock-progress-bar {
+      height: 100%;
+      border-radius: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 60px 20px;
+    }
+
+    @media (max-width: 576px) {
+      .low-stock-container {
+        padding: 0 12px;
+      }
+
+      .alert-card {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Shared Navigation -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="low-stock-container">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+      <h1 class="page-heading mb-1">
+        Low Stock Alerts
+      </h1>
+
+      <p class="text-muted mb-0">
+        Monitor products that need restocking.
+      </p>
+    </div>
+
+    <a th:href="@{/stock/new}"
+       class="btn btn-success">
+      + Record Stock Movement
+    </a>
+
+  </div>
+
+  <!-- Summary Cards -->
+  <div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+      <div class="summary-box">
+
+        <div class="summary-label">
+          Products Requiring Attention
+        </div>
+
+        <div class="summary-number"
+             th:text="${#lists.size(products)}">
+          0
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="summary-box">
+
+        <div class="summary-label">
+          Out of Stock
+        </div>
+
+        <div class="summary-number text-danger"
+             th:text="${#lists.size(
+                         products.?[quantity == 0]
+                     )}">
+          0
+        </div>
+
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="summary-box">
+
+        <div class="summary-label">
+          Low Stock (Above Zero)
+        </div>
+
+        <div class="summary-number text-warning"
+             th:text="${#lists.size(
+                         products.?[quantity > 0]
+                     )}">
+          0
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Alert Table -->
+  <section class="alert-card">
+
+    <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+      <h2 class="h5 mb-0">
+        Products Needing Restock
+      </h2>
+
+      <span class="badge text-bg-danger"
+            th:text="${#lists.size(products)} + ' Alerts'">
+                0 Alerts
+            </span>
+
+    </div>
+
+    <div class="table-responsive"
+         th:unless="${#lists.isEmpty(products)}">
+
+      <table class="table table-hover alert-table">
+
+        <thead>
+        <tr>
+          <th>Product</th>
+          <th>Current Stock</th>
+          <th>Reorder Level</th>
+          <th>Stock Level</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="product : ${products}">
+
+          <!-- Product -->
+          <td>
+            <div class="product-name"
+                 th:text="${product.name}">
+              Product Name
+            </div>
+
+            <div class="sku-text"
+                 th:text="'SKU: ' + ${product.sku}">
+              SKU
+            </div>
+          </td>
+
+          <!-- Current Quantity -->
+          <td>
+                        <span class="stock-quantity"
+                              th:classappend="${product.quantity == 0}
+                                  ? 'text-danger'
+                                  : 'text-warning'"
+                              th:text="${product.quantity}">
+                            0
+                        </span>
+          </td>
+
+          <!-- Reorder Level -->
+          <td th:text="${product.reorderLevel}">
+            0
+          </td>
+
+          <!-- Stock Progress -->
+          <td>
+            <div class="stock-progress">
+
+              <div class="stock-progress-bar"
+                   th:with="percentage=${product.reorderLevel > 0
+                                     ? (product.quantity * 100.0 / product.reorderLevel)
+                                     : 0}"
+                   th:style="'width: ' +
+                                     ${T(java.lang.Math).min(100.0, percentage)} +
+                                     '%;'"
+                   th:classappend="${product.quantity == 0}
+                                     ? 'bg-danger'
+                                     : 'bg-warning'">
+              </div>
+
+            </div>
+
+            <small class="text-muted">
+              Relative to reorder level
+            </small>
+          </td>
+
+          <!-- Status -->
+          <td>
+                        <span th:if="${product.quantity == 0}"
+                              class="badge text-bg-danger status-badge">
+                            Out of Stock
+                        </span>
+
+            <span th:if="${product.quantity > 0}"
+                  class="badge text-bg-warning status-badge">
+                            Low Stock
+                        </span>
+          </td>
+
+          <!-- Actions -->
+          <td>
+            <div class="d-flex flex-wrap gap-2">
+
+              <a th:href="@{/stock/new}"
+                 class="btn btn-success btn-sm">
+                Add Stock
+              </a>
+
+              <a th:href="@{/stock/product/{id}(
+                                   id=${product.id}
+                               )}"
+                 class="btn btn-outline-primary btn-sm">
+                History
+              </a>
+
+            </div>
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state"
+         th:if="${#lists.isEmpty(products)}">
+
+      <div class="mb-3">
+        <span class="fs-1 text-success">✓</span>
+      </div>
+
+      <h4 class="text-success">
+        All Stock Levels Are Healthy
+      </h4>
+
+      <p class="text-muted">
+        No products are currently at or below
+        their reorder levels.
+      </p>
+
+      <a th:href="@{/products}"
+         class="btn btn-outline-primary mt-2">
+        View All Products
+      </a>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mt-4">
+
+            <span class="text-muted small">
+                Products appear here when their quantity
+                reaches or falls below the reorder level.
+            </span>
+
+      <a th:href="@{/products}"
+         class="btn btn-outline-secondary btn-sm">
+        Back to Products
+      </a>
+
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

@@ -35,5 +35,13 @@ build/
 # macOS
 .DS_Store
 
-# Local environment configuration
-src/main/resources/application.properties
+
+
+# Application log files
+logs/
+*.log
+
+# Environment variables
+.env
+.env.*
+!.env.example

@@ -1,0 +1,394 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Purchase Order Details | InventoryMS</title>
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <!-- Custom Application CSS -->
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <style>
+    .details-container {
+      max-width: 1100px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .page-heading {
+      color: #263b55;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .details-card {
+      background: white;
+      border-radius: 10px;
+      padding: 30px;
+      margin-bottom: 25px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .section-heading {
+      font-size: 19px;
+      font-weight: 600;
+      color: #263b55;
+      margin-bottom: 20px;
+    }
+
+    .info-label {
+      color: #6c757d;
+      font-size: 14px;
+      margin-bottom: 5px;
+    }
+
+    .info-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #263b55;
+    }
+
+    .table thead th {
+      background-color: #263b55;
+      color: white;
+      font-weight: 500;
+      padding: 14px;
+      white-space: nowrap;
+    }
+
+    .table tbody td {
+      padding: 13px;
+      vertical-align: middle;
+    }
+
+    .grand-total {
+      font-size: 25px;
+      font-weight: 700;
+      color: #198754;
+    }
+
+    .status-badge {
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .action-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 576px) {
+      .details-container {
+        padding: 0 12px;
+      }
+
+      .details-card {
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Shared Navigation Bar -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="details-container">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+      <h1 class="page-heading mb-1"
+          th:text="'Purchase Order #' + ${order.id}">
+        Purchase Order
+      </h1>
+
+      <p class="text-muted mb-0">
+        View purchase order information and manage its status.
+      </p>
+    </div>
+
+    <a th:href="@{/purchase-orders}"
+       class="btn btn-outline-secondary">
+      Back to Purchase Orders
+    </a>
+
+  </div>
+
+  <!-- Order Information -->
+  <section class="details-card">
+
+    <h2 class="section-heading">
+      Order Information
+    </h2>
+
+    <div class="row g-4">
+
+      <!-- Supplier -->
+      <div class="col-md-4">
+
+        <div class="info-label">
+          Supplier
+        </div>
+
+        <div class="info-value"
+             th:text="${order.supplier.name}">
+        </div>
+
+      </div>
+
+      <!-- Order Date -->
+      <div class="col-md-4">
+
+        <div class="info-label">
+          Order Date
+        </div>
+
+        <div class="info-value"
+             th:text="${#temporals.format(
+                         order.orderDate,
+                         'dd-MM-yyyy HH:mm'
+                     )}">
+        </div>
+
+      </div>
+
+      <!-- Order Status -->
+      <div class="col-md-4">
+
+        <div class="info-label">
+          Order Status
+        </div>
+
+        <span class="badge status-badge"
+              th:classappend="${order.status.name() == 'PENDING'}
+                          ? 'text-bg-warning'
+                          : (${order.status.name() == 'RECEIVED'}
+                              ? 'text-bg-success'
+                              : (${order.status.name() == 'CANCELLED'}
+                                  ? 'text-bg-danger'
+                                  : 'text-bg-secondary'))"
+              th:text="${order.status}">
+                </span>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Ordered Products -->
+  <section class="details-card">
+
+    <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+      <h2 class="section-heading mb-0">
+        Ordered Products
+      </h2>
+
+      <span class="badge text-bg-secondary"
+            th:text="${#lists.size(order.items)} + ' Products'">
+                0 Products
+            </span>
+
+    </div>
+
+    <div class="table-responsive">
+
+      <table class="table table-hover table-bordered align-middle">
+
+        <thead>
+        <tr>
+          <th>Product</th>
+          <th>Quantity</th>
+          <th>Unit Price</th>
+          <th>Subtotal</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="item : ${order.items}">
+
+          <!-- Product -->
+          <td class="fw-semibold"
+              th:text="${item.product.name}">
+          </td>
+
+          <!-- Quantity -->
+          <td th:text="${item.quantity}">
+          </td>
+
+          <!-- Unit Price -->
+          <td th:text="'€' + ${#numbers.formatDecimal(
+                        item.unitPrice, 1, 2
+                    )}">
+          </td>
+
+          <!-- Subtotal -->
+          <td class="fw-semibold"
+              th:text="'€' + ${#numbers.formatDecimal(
+                            item.unitPrice.multiply(
+                                new java.math.BigDecimal(
+                                    item.quantity.toString()
+                                )
+                            ), 1, 2
+                        )}">
+          </td>
+
+        </tr>
+
+        <!-- Empty State -->
+        <tr th:if="${#lists.isEmpty(order.items)}">
+
+          <td colspan="4"
+              class="text-center text-muted py-4">
+            No products have been added to this order.
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Grand Total -->
+    <div class="d-flex justify-content-end mt-4">
+
+      <div class="text-end">
+
+        <div class="text-muted mb-1">
+          Grand Total
+        </div>
+
+        <div class="grand-total"
+             id="grandTotal">
+          €0.00
+        </div>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Order Actions -->
+  <section class="details-card"
+           th:if="${order.status.name() == 'PENDING'}">
+
+    <h2 class="section-heading">
+      Order Actions
+    </h2>
+
+    <p class="text-muted">
+      Receive the purchase order to update inventory stock,
+      or cancel the order if it will not be fulfilled.
+    </p>
+
+    <div class="action-buttons">
+
+      <!-- Receive Order -->
+      <form th:action="@{/purchase-orders/{id}/receive(id=${order.id})}"
+            method="post">
+
+        <button type="submit"
+                class="btn btn-success"
+                onclick="return confirm('Are you sure you want to receive this order? Stock will be updated.');">
+          Receive Order
+        </button>
+
+      </form>
+
+      <!-- Cancel Order -->
+      <form th:action="@{/purchase-orders/{id}/cancel(id=${order.id})}"
+            method="post">
+
+        <button type="submit"
+                class="btn btn-outline-danger"
+                onclick="return confirm('Are you sure you want to cancel this purchase order?');">
+          Cancel Order
+        </button>
+
+      </form>
+
+    </div>
+
+  </section>
+
+  <!-- Completed Order Message -->
+  <section class="details-card"
+           th:if="${order.status.name() == 'RECEIVED'}">
+
+    <div class="alert alert-success mb-0">
+      This purchase order has been received.
+      The inventory stock has been updated.
+    </div>
+
+  </section>
+
+  <!-- Cancelled Order Message -->
+  <section class="details-card"
+           th:if="${order.status.name() == 'CANCELLED'}">
+
+    <div class="alert alert-secondary mb-0">
+      This purchase order has been cancelled.
+      No stock changes were made when cancelling it.
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+<!-- Calculate Grand Total -->
+<script th:inline="javascript">
+
+  const orderItems = /*[[${order.items.![{
+        'quantity': quantity,
+        'unitPrice': unitPrice
+    }]}]]*/ [];
+
+  let grandTotalCents = 0;
+
+  orderItems.forEach(item => {
+
+    const quantity = Number(item.quantity);
+    const unitPrice = Number(item.unitPrice);
+
+    if (
+            Number.isFinite(quantity) &&
+            Number.isFinite(unitPrice)
+    ) {
+      grandTotalCents += Math.round(
+              quantity * unitPrice * 100
+      );
+    }
+
+  });
+
+  document.getElementById("grandTotal").textContent =
+          "€" + (grandTotalCents / 100).toFixed(2);
+
+</script>
+
+</body>
+</html>

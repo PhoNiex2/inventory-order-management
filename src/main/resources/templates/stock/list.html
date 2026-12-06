@@ -1,0 +1,579 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>Inventory Activity | InventoryMS</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <!-- Custom CSS -->
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <style>
+    .activity-container {
+      max-width: 1300px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .page-heading {
+      color: #263b55;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .activity-card {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+    }
+
+    .activity-table {
+      margin-bottom: 0;
+    }
+
+    .activity-table thead th {
+      background: #263b55;
+      color: white;
+      padding: 15px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .activity-table tbody td {
+      padding: 17px 14px;
+      vertical-align: middle;
+      border-bottom: 1px solid #edf0f3;
+    }
+
+    .product-name {
+      font-weight: 700;
+      color: #263b55;
+    }
+
+    .activity-description {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .movement-badge {
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .quantity-change {
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .stock-flow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+
+    .stock-number {
+      padding: 7px 12px;
+      background: #f1f3f6;
+      border-radius: 7px;
+      font-weight: 600;
+      min-width: 45px;
+      text-align: center;
+    }
+
+    .stock-arrow {
+      color: #6c757d;
+      font-size: 18px;
+    }
+
+    .stock-after {
+      background: #e8f3ff;
+      color: #0d6efd;
+    }
+
+    .reason-text {
+      font-size: 13px;
+      color: #5c6773;
+    }
+
+    .date-text {
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .time-text {
+      font-size: 12px;
+      color: #6c757d;
+    }
+
+    .summary-box {
+      background: #f8f9fc;
+      border-radius: 9px;
+      padding: 15px 20px;
+    }
+
+    .summary-number {
+      font-size: 25px;
+      font-weight: 700;
+      color: #263b55;
+    }
+
+    .summary-label {
+      font-size: 13px;
+      color: #6c757d;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 45px 20px !important;
+      color: #6c757d;
+    }
+
+    @media (max-width: 576px) {
+      .activity-container {
+        padding: 0 12px;
+      }
+
+      .activity-card {
+        padding: 15px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Shared Navigation -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="activity-container">
+
+  <!-- Page Header -->
+  <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-3 mb-4">
+
+    <div>
+      <h1 class="page-heading mb-1">
+        Inventory Activity
+      </h1>
+
+      <p class="text-muted mb-0">
+        Understand every change made to your inventory.
+      </p>
+    </div>
+
+    <a th:href="@{/stock/new}"
+       class="btn btn-success">
+      + Record Stock Movement
+    </a>
+
+  </div>
+
+  <!-- Summary -->
+  <div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+      <div class="summary-box">
+        <div class="summary-label">
+          Total Movements
+        </div>
+
+        <div class="summary-number"
+             th:text="${#lists.size(movements)}">
+          0
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="summary-box">
+        <div class="summary-label">
+          Stock Added Events
+        </div>
+
+        <div class="summary-number text-success"
+             th:text="${#lists.size(movements.?[type.name() == 'STOCK_IN'])}">
+          0
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="summary-box">
+        <div class="summary-label">
+          Stock Removed Events
+        </div>
+
+        <div class="summary-number text-danger"
+             th:text="${#lists.size(movements.?[type.name() == 'STOCK_OUT'])}">
+          0
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+
+    <!-- Inventory Activity Filters -->
+    <section class="activity-card mb-4">
+
+        <div class="d-flex justify-content-between
+                align-items-center flex-wrap gap-2 mb-3">
+
+            <h2 class="h5 mb-0">Filter Inventory Activity</h2>
+
+            <a th:href="@{/stock}"
+               class="btn btn-outline-secondary btn-sm">
+                Clear Filters
+            </a>
+        </div>
+
+        <form th:action="@{/stock}" method="get">
+
+            <div class="row g-3">
+
+                <!-- Movement Type -->
+                <div class="col-md-3">
+                    <label for="type" class="form-label">
+                        Movement Type
+                    </label>
+
+                    <select id="type"
+                            name="type"
+                            class="form-select">
+
+                        <option value="">All Movements</option>
+
+                        <option value="STOCK_IN"
+                                th:selected="${selectedType != null
+                                and selectedType.name() == 'STOCK_IN'}">
+                            Stock In
+                        </option>
+
+                        <option value="STOCK_OUT"
+                                th:selected="${selectedType != null
+                                and selectedType.name() == 'STOCK_OUT'}">
+                            Stock Out
+                        </option>
+
+                        <option value="ADJUSTMENT"
+                                th:selected="${selectedType != null
+                                and selectedType.name() == 'ADJUSTMENT'}">
+                            Adjustment
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- Product -->
+                <div class="col-md-3">
+                    <label for="productId" class="form-label">
+                        Product
+                    </label>
+
+                    <select id="productId"
+                            name="productId"
+                            class="form-select">
+
+                        <option value="">All Products</option>
+
+                        <option th:each="product : ${products}"
+                                th:value="${product.id}"
+                                th:text="${product.name}"
+                                th:selected="${selectedProductId != null
+                                and selectedProductId == product.id}">
+                        </option>
+
+                    </select>
+                </div>
+
+                <!-- From Date -->
+                <div class="col-md-3">
+                    <label for="fromDate" class="form-label">
+                        From Date
+                    </label>
+
+                    <input type="date"
+                           id="fromDate"
+                           name="fromDate"
+                           class="form-control"
+                           th:value="${fromDate}">
+                </div>
+
+                <!-- To Date -->
+                <div class="col-md-3">
+                    <label for="toDate" class="form-label">
+                        To Date
+                    </label>
+
+                    <input type="date"
+                           id="toDate"
+                           name="toDate"
+                           class="form-control"
+                           th:value="${toDate}">
+                </div>
+
+                <!-- Search -->
+                <div class="col-md-9">
+                    <label for="search" class="form-label">
+                        Search
+                    </label>
+
+                    <input type="text"
+                           id="search"
+                           name="search"
+                           class="form-control"
+                           placeholder="Search product name or reason..."
+                           th:value="${search}">
+                </div>
+
+                <!-- Apply Filters -->
+                <div class="col-md-3 d-flex align-items-end">
+
+                    <button type="submit"
+                            class="btn btn-primary w-100">
+                        Apply Filters
+                    </button>
+
+                </div>
+
+            </div>
+
+        </form>
+
+    </section>
+
+    <!-- Activity Card -->
+  <section class="activity-card">
+
+    <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mb-3">
+
+      <h2 class="h5 mb-0">
+        Stock Change History
+      </h2>
+
+      <span class="badge text-bg-secondary"
+            th:text="${#lists.size(movements)} + ' Records'">
+                0 Records
+            </span>
+
+    </div>
+
+    <!-- Responsive Table -->
+    <div class="table-responsive">
+
+      <table class="table table-hover activity-table">
+
+        <thead>
+        <tr>
+          <th>Date &amp; Time</th>
+          <th>Product</th>
+          <th>What Happened</th>
+          <th>Change</th>
+          <th>Stock Before → After</th>
+          <th>Reason</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="movement : ${movements}">
+
+          <!-- Date -->
+          <td class="text-nowrap">
+
+            <div class="date-text"
+                 th:text="${#temporals.format(
+                                 movement.movementDate,
+                                 'dd MMM yyyy'
+                             )}">
+            </div>
+
+            <div class="time-text"
+                 th:text="${#temporals.format(
+                                 movement.movementDate,
+                                 'HH:mm'
+                             )}">
+            </div>
+
+          </td>
+
+          <!-- Product -->
+          <td>
+            <div class="product-name"
+                 th:text="${movement.product.name}">
+            </div>
+          </td>
+
+          <!-- What Happened -->
+          <td>
+
+            <div th:switch="${movement.type.name()}">
+
+              <div th:case="'STOCK_IN'">
+
+                                <span class="badge text-bg-success movement-badge">
+                                    Stock Added
+                                </span>
+
+                <div class="activity-description mt-2">
+                  Inventory increased
+                </div>
+
+              </div>
+
+              <div th:case="'STOCK_OUT'">
+
+                                <span class="badge text-bg-danger movement-badge">
+                                    Stock Removed
+                                </span>
+
+                <div class="activity-description mt-2">
+                  Inventory decreased
+                </div>
+
+              </div>
+
+              <div th:case="'ADJUSTMENT'">
+
+                                <span class="badge text-bg-warning movement-badge">
+                                    Stock Adjustment
+                                </span>
+
+                <div class="activity-description mt-2">
+                  Manual stock correction
+                </div>
+
+              </div>
+
+            </div>
+
+          </td>
+
+
+          <!-- Quantity Change -->
+          <td>
+    <span class="quantity-change"
+          th:with="isIncrease=${movement.type.name() == 'STOCK_IN'
+              or (movement.type.name() == 'ADJUSTMENT'
+              and movement.quantity > 0)}"
+          th:classappend="${isIncrease} ? 'text-success' : 'text-danger'"
+          th:text="${isIncrease
+              ? '+' + movement.quantity
+              : (movement.type.name() == 'STOCK_OUT'
+                  ? '-' + movement.quantity
+                  : movement.quantity)}">
+    </span>
+          </td>
+
+          <!-- Stock Before and After -->
+          <td>
+
+            <div class="stock-flow"
+                 th:if="${movement.quantityBefore != null
+                                 and movement.quantityAfter != null}">
+
+                            <span class="stock-number"
+                                  th:text="${movement.quantityBefore}">
+                                0
+                            </span>
+
+              <span class="stock-arrow">
+                                →
+                            </span>
+
+              <span class="stock-number stock-after"
+                    th:text="${movement.quantityAfter}">
+                                0
+                            </span>
+
+            </div>
+
+            <!-- Old Records -->
+            <span class="text-muted small"
+                  th:if="${movement.quantityBefore == null
+                                  or movement.quantityAfter == null}">
+                            Not recorded
+                        </span>
+
+          </td>
+
+          <!-- Reason -->
+          <td>
+
+                        <span class="reason-text"
+                              th:text="${movement.reason != null
+                                  and !#strings.isEmpty(movement.reason)
+                                  ? movement.reason
+                                  : 'No reason provided'}">
+                        </span>
+
+          </td>
+
+        </tr>
+
+        <!-- Empty State -->
+        <tr th:if="${#lists.isEmpty(movements)}">
+
+          <td colspan="6" class="empty-state">
+
+            <h5>No inventory activity yet</h5>
+
+            <p class="mb-3">
+              Record your first stock movement
+              to start tracking inventory changes.
+            </p>
+
+            <a th:href="@{/stock/new}"
+               class="btn btn-success btn-sm">
+              Record Stock Movement
+            </a>
+
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-2 mt-4">
+
+            <span class="text-muted small">
+                Stock changes are displayed
+                from newest to oldest.
+            </span>
+
+      <a th:href="@{/products}"
+         class="btn btn-outline-secondary btn-sm">
+        Back to Products
+      </a>
+
+    </div>
+
+  </section>
+
+</main>
+
+<!-- Bootstrap JavaScript -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

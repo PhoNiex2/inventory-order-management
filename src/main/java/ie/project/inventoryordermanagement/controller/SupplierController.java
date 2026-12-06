@@ -10,6 +10,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 @RequestMapping("/suppliers")
@@ -72,9 +74,29 @@ public class SupplierController {
     }
 
     // Delete supplier
+
     @PostMapping("/delete/{id}")
-    public String deleteSupplier(@PathVariable Long id) {
-        supplierService.deleteSupplier(id);
+    public String deleteSupplier(
+            @PathVariable Long id,
+            RedirectAttributes redirectAttributes) {
+
+        try {
+            supplierService.deleteSupplier(id);
+
+            redirectAttributes.addFlashAttribute(
+                    "successMessage",
+                    "Supplier deleted successfully."
+            );
+
+        } catch (DataIntegrityViolationException e) {
+
+            redirectAttributes.addFlashAttribute(
+                    "errorMessage",
+                    "Cannot delete this supplier because it is associated with existing records."
+            );
+        }
+
         return "redirect:/suppliers";
     }
+
 }
