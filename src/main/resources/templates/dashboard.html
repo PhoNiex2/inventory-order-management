@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
 
@@ -7,7 +6,7 @@
   <meta name="viewport"
         content="width=device-width, initial-scale=1.0">
 
-  <title>Inventory Dashboard</title>
+  <title>Dashboard | StockFlow</title>
 
   <!-- Bootstrap CSS -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
@@ -17,113 +16,330 @@
   <link rel="stylesheet" th:href="@{/css/style.css}">
 
   <style>
-    body {
-      margin: 0;
-      background-color: #f4f6f9;
-      font-family: Arial, sans-serif;
+
+    :root {
+      --primary: #263b55;
+      --text: #182634;
+      --muted: #64748b;
+      --border: #e2e6eb;
+      --background: #f5f6f8;
+      --white: #ffffff;
     }
 
+    body {
+      margin: 0;
+      background: var(--background);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Dashboard layout */
+
     .dashboard-container {
-      max-width: 1250px;
-      margin: 30px auto;
-      padding: 0 20px;
+      max-width: 1320px;
+      margin: 40px auto;
+      padding: 0 28px;
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+    }
+
+    .page-label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 8px;
     }
 
     .dashboard-title {
-      font-size: 28px;
-      font-weight: 700;
-      color: #263b55;
-      margin-bottom: 25px;
+      font-size: 30px;
+      font-weight: 650;
+      letter-spacing: -1px;
+      color: var(--text);
+      margin-bottom: 8px;
     }
 
-    .stat-card {
-      background: white;
-      border-radius: 10px;
-      padding: 25px;
-      height: 100%;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      border-left: 4px solid #263b55;
-    }
-
-    .stat-card h3 {
-      font-size: 15px;
-      color: #6c757d;
-      margin-bottom: 15px;
-    }
-
-    .stat-number {
-      font-size: 32px;
-      font-weight: 700;
+    .dashboard-subtitle {
+      color: var(--muted);
+      font-size: 14px;
       margin: 0;
-      color: #263b55;
     }
 
-    .stat-warning {
-      border-left-color: #f39c12;
-    }
-
-    .stat-warning .stat-number {
-      color: #e67e22;
-    }
-
-    .stat-danger {
-      border-left-color: #dc3545;
-    }
-
-    .stat-danger .stat-number {
-      color: #dc3545;
-    }
-
-    .section-card {
-      background: white;
-      border-radius: 10px;
-      padding: 25px;
-      margin-top: 30px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-    }
-
-    .section-title {
-      font-size: 20px;
-      font-weight: 600;
-      color: #263b55;
-      margin-bottom: 20px;
-    }
+    /* Quick actions */
 
     .quick-actions {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 10px;
-      margin-bottom: 25px;
+      margin-bottom: 30px;
     }
 
-    .table thead th {
-      background-color: #263b55;
-      color: white;
-      padding: 14px;
+    .quick-actions .btn {
+      background: var(--white);
+      color: #334155;
+      border: 1px solid #d5dce4;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 13px;
       font-weight: 500;
+      box-shadow: none;
+      transition: background-color 0.15s,
+      border-color 0.15s;
     }
 
-    .table tbody td {
-      padding: 13px;
+    .quick-actions .btn:hover {
+      background: #edf0f4;
+      color: var(--text);
+      border-color: #b6c0cc;
+    }
+
+    .quick-actions .primary-action {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: white;
+    }
+
+    .quick-actions .primary-action:hover {
+      background: #1c2e44;
+      border-color: #1c2e44;
+      color: white;
+    }
+
+    /* Statistics */
+
+    .overview-heading {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      height: 100%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .stat-card h3 {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+      margin: 0 0 16px;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: 650;
+      letter-spacing: -1.5px;
+      line-height: 1.2;
+      margin: 0;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-description {
+      color: var(--muted);
+      font-size: 12px;
+      margin: 12px 0 0;
+    }
+
+    .stat-warning .stat-number {
+      color: #a16207;
+    }
+
+    .stat-danger .stat-number {
+      color: #b91c1c;
+    }
+
+    /* Recent stock movements */
+
+    .section-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-top: 32px;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      padding: 24px;
+    }
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.3px;
+      color: var(--text);
+      margin: 0 0 5px;
+    }
+
+    .section-description {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .view-all-btn {
+      font-size: 12px;
+      font-weight: 500;
+      color: #475569;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 8px 14px;
+      text-decoration: none;
+    }
+
+    .view-all-btn:hover {
+      background: #edf0f4;
+      color: var(--text);
+    }
+
+    /* Table */
+
+    .section-card .table {
+      margin-bottom: 0;
+      border-color: var(--border);
+      font-size: 13px;
+    }
+
+    .section-card .table thead th {
+      background: #f7f8fa;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 14px 24px;
+      white-space: nowrap;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-card .table tbody td {
+      padding: 17px 24px;
+      color: #334155;
       vertical-align: middle;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-card .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .section-card .table-hover {
+      --bs-table-hover-bg: #f8fafc;
+    }
+
+    .product-name {
+      font-weight: 600;
+    }
+
+    .movement-date {
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    .quantity {
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Stock movement status */
+
+    .section-card .badge {
+      font-size: 11px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 4px;
+    }
+
+    .section-card .text-bg-success {
+      background: #edf7f0 !important;
+      color: #237a45 !important;
+    }
+
+    .section-card .text-bg-danger {
+      background: #fdf0ed !important;
+      color: #b54732 !important;
+    }
+
+    .section-card .text-bg-secondary {
+      background: #eef1f5 !important;
+      color: #526174 !important;
     }
 
     .empty-message {
       text-align: center;
-      color: #6c757d;
-      padding: 20px;
+      color: var(--muted);
+      padding: 40px !important;
     }
 
-    @media (max-width: 576px) {
+    /* Footer */
+
+    .dashboard-footer {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 28px;
+      padding-bottom: 20px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* Mobile layout */
+
+    @media (max-width: 768px) {
+
       .dashboard-container {
-        padding: 0 12px;
-        margin-top: 20px;
+        margin-top: 24px;
+        padding: 0 16px;
       }
 
       .dashboard-title {
-        font-size: 24px;
+        font-size: 25px;
+      }
+
+      .stat-card {
+        padding: 20px;
+      }
+
+      .stat-number {
+        font-size: 28px;
+      }
+
+      .section-header {
+        padding: 18px;
+      }
+
+      .section-card .table thead th,
+      .section-card .table tbody td {
+        padding: 14px 18px;
+      }
+
+      .quick-actions {
+        gap: 8px;
+      }
+
+      .quick-actions .btn {
+        font-size: 12px;
+        padding: 9px 12px;
       }
     }
+
   </style>
 </head>
 
@@ -134,49 +350,76 @@
 
 <main class="dashboard-container">
 
-  <!-- Page Heading -->
-  <h1 class="dashboard-title">
-    Inventory Dashboard
-  </h1>
+  <!-- Page heading -->
+  <header class="page-header">
+
+    <p class="page-label">
+      StockFlow / Dashboard
+    </p>
+
+    <h1 class="dashboard-title">
+      Inventory overview
+    </h1>
+
+    <p class="dashboard-subtitle">
+      Monitor stock levels and manage your inventory activity.
+    </p>
+
+  </header>
 
   <!-- Quick Actions -->
   <div class="quick-actions">
 
-    <a th:href="@{/products}"
-       class="btn btn-primary">
-      View Products
+    <a th:href="@{/stock/new}"
+       class="btn primary-action">
+      + Record stock movement
     </a>
 
-    <a th:href="@{/stock/new}"
-       class="btn btn-success">
-      + Record Stock Movement
+    <a th:href="@{/products}"
+       class="btn">
+      View products
     </a>
 
     <a th:href="@{/products/low-stock}"
-       class="btn btn-warning">
-      Low Stock Alerts
+       class="btn">
+      Low stock alerts
     </a>
 
     <a th:href="@{/purchase-orders/new}"
-       class="btn btn-outline-primary">
-      + Create Purchase Order
+       class="btn">
+      + Purchase order
+    </a>
+
+    <!-- Admin only -->
+    <a th:if="${isAdmin == true}"
+       th:href="@{/users}"
+       class="btn">
+      Manage users
     </a>
 
   </div>
 
-  <!-- Dashboard Statistics -->
-  <div class="row g-4">
+  <!-- Inventory statistics -->
+  <h2 class="overview-heading">
+    Inventory summary
+  </h2>
+
+  <div class="row g-3">
 
     <!-- Total Products -->
     <div class="col-12 col-sm-6 col-lg-3">
 
       <div class="stat-card">
 
-        <h3>Total Products</h3>
+        <h3>Total products</h3>
 
         <p class="stat-number"
            th:text="${totalProducts}">
           0
+        </p>
+
+        <p class="stat-description">
+          Products in your inventory
         </p>
 
       </div>
@@ -188,43 +431,55 @@
 
       <div class="stat-card">
 
-        <h3>Total Stock Units</h3>
+        <h3>Total stock units</h3>
 
         <p class="stat-number"
            th:text="${totalStockUnits}">
           0
         </p>
 
-      </div>
-
-    </div>
-
-    <!-- Low Stock Products -->
-    <div class="col-12 col-sm-6 col-lg-3">
-
-      <div class="stat-card stat-warning">
-
-        <h3>Low Stock Products</h3>
-
-        <p class="stat-number"
-           th:text="${lowStockCount}">
-          0
+        <p class="stat-description">
+          Units currently in stock
         </p>
 
       </div>
 
     </div>
 
-    <!-- Out of Stock Products -->
+    <!-- Low Stock -->
+    <div class="col-12 col-sm-6 col-lg-3">
+
+      <div class="stat-card stat-warning">
+
+        <h3>Low stock products</h3>
+
+        <p class="stat-number"
+           th:text="${lowStockCount}">
+          0
+        </p>
+
+        <p class="stat-description">
+          Products requiring attention
+        </p>
+
+      </div>
+
+    </div>
+
+    <!-- Out of Stock -->
     <div class="col-12 col-sm-6 col-lg-3">
 
       <div class="stat-card stat-danger">
 
-        <h3>Out of Stock Products</h3>
+        <h3>Out of stock</h3>
 
         <p class="stat-number"
            th:text="${outOfStockCount}">
           0
+        </p>
+
+        <p class="stat-description">
+          Products with no stock remaining
         </p>
 
       </div>
@@ -236,29 +491,36 @@
   <!-- Recent Stock Movements -->
   <section class="section-card">
 
-    <div class="d-flex justify-content-between
-                    align-items-center flex-wrap gap-2">
+    <div class="section-header">
 
-      <h2 class="section-title mb-0">
-        Recent Stock Movements
-      </h2>
+      <div>
+
+        <h2 class="section-title">
+          Recent stock movements
+        </h2>
+
+        <p class="section-description">
+          Latest incoming and outgoing inventory activity.
+        </p>
+
+      </div>
 
       <a th:href="@{/stock}"
-         class="btn btn-outline-secondary btn-sm">
-        View All Movements
+         class="view-all-btn">
+        View all movements &rarr;
       </a>
 
     </div>
 
-    <div class="table-responsive mt-4">
+    <div class="table-responsive">
 
-      <table class="table table-hover table-bordered">
+      <table class="table table-hover">
 
         <thead>
         <tr>
           <th>Date</th>
           <th>Product</th>
-          <th>Movement Type</th>
+          <th>Movement type</th>
           <th>Quantity</th>
           <th>Reason</th>
         </tr>
@@ -268,16 +530,19 @@
 
         <tr th:each="movement : ${recentMovements}">
 
-          <td th:text="${#temporals.format(
-                        movement.movementDate,
-                        'dd-MM-yyyy HH:mm'
-                    )}">
+          <td class="movement-date"
+              th:text="${#temporals.format(
+                            movement.movementDate,
+                            'dd MMM yyyy, HH:mm'
+                        )}">
           </td>
 
-          <td th:text="${movement.product.name}">
+          <td class="product-name"
+              th:text="${movement.product.name}">
           </td>
 
           <td>
+
                         <span class="badge"
                               th:classappend="${
                                   movement.type.name() == 'STOCK_IN'
@@ -286,11 +551,19 @@
                                      ? 'text-bg-danger'
                                      : 'text-bg-secondary')
                               }"
-                              th:text="${movement.type}">
+                              th:text="${
+                                  movement.type.name() == 'STOCK_IN'
+                                  ? 'Stock in'
+                                  : (movement.type.name() == 'STOCK_OUT'
+                                     ? 'Stock out'
+                                     : movement.type.name())
+                              }">
                         </span>
+
           </td>
 
-          <td th:text="${movement.quantity}">
+          <td class="quantity"
+              th:text="${movement.quantity}">
           </td>
 
           <td th:text="${movement.reason}">
@@ -298,11 +571,14 @@
 
         </tr>
 
+        <!-- Empty table message -->
         <tr th:if="${#lists.isEmpty(recentMovements)}">
+
           <td colspan="5"
               class="empty-message">
             No stock movements recorded yet.
           </td>
+
         </tr>
 
         </tbody>
@@ -312,6 +588,15 @@
     </div>
 
   </section>
+
+  <!-- Footer -->
+  <footer class="dashboard-footer">
+
+    <span>StockFlow Inventory Management</span>
+
+    <span>Inventory &amp; Operations</span>
+
+  </footer>
 
 </main>
 

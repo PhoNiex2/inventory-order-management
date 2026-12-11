@@ -1,7 +1,7 @@
-
 package ie.project.inventoryordermanagement.controller;
 
 import ie.project.inventoryordermanagement.service.DashboardService;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +16,9 @@ public class DashboardController {
     }
 
     @GetMapping("/dashboard")
-    public String showDashboard(Model model) {
+    public String showDashboard(
+            Model model,
+            HttpServletRequest request) {
 
         model.addAttribute(
                 "totalProducts",
@@ -41,6 +43,12 @@ public class DashboardController {
         model.addAttribute(
                 "recentMovements",
                 dashboardService.getRecentMovements()
+        );
+
+        // Check whether the logged-in user is an admin
+        model.addAttribute(
+                "isAdmin",
+                request.isUserInRole("ADMIN")
         );
 
         return "dashboard";

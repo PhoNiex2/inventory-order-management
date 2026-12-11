@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>User Management | StockFlow</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+
+  <style>
+    body {
+      margin: 0;
+      background: #f5f6f8;
+      color: #182634;
+      font-family: -apple-system, BlinkMacSystemFont,
+      "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+    }
+
+    .users-container {
+      max-width: 1320px;
+      margin: 40px auto;
+      padding: 0 28px;
+    }
+
+    .breadcrumb-text {
+      font-size: 12px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .page-header h1 {
+      font-size: 30px;
+      font-weight: 650;
+      letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      color: #64748b;
+      margin: 0;
+    }
+
+    .primary-btn {
+      display: inline-block;
+      background: #263b55;
+      color: white;
+      border: 1px solid #263b55;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+
+    .primary-btn:hover {
+      background: #1c2e44;
+      color: white;
+    }
+
+    .users-card {
+      background: white;
+      border: 1px solid #e2e6eb;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .card-heading {
+      padding: 22px 24px;
+    }
+
+    .card-heading h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .card-heading p {
+      font-size: 13px;
+      color: #64748b;
+      margin: 0;
+    }
+
+    .users-card .table {
+      margin: 0;
+      font-size: 13px;
+    }
+
+    .users-card .table thead th {
+      background: #f7f8fa;
+      color: #64748b;
+      padding: 14px 24px;
+      font-size: 12px;
+      font-weight: 600;
+      border-bottom: 1px solid #e2e6eb;
+      white-space: nowrap;
+    }
+
+    .users-card .table tbody td {
+      padding: 18px 24px;
+      color: #334155;
+      vertical-align: middle;
+      border-bottom: 1px solid #e2e6eb;
+    }
+
+    .users-card .table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .username {
+      font-weight: 600;
+    }
+
+    .role-label {
+      background: #eef1f5;
+      color: #526174;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+
+    .status-active {
+      color: #237a45;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .status-inactive {
+      color: #b54732;
+      font-size: 12px;
+    }
+
+    .reset-form {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .password-input {
+      width: 180px;
+      padding: 9px 12px;
+      border: 1px solid #d5dce4;
+      border-radius: 5px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .password-input:focus {
+      border-color: #263b55;
+    }
+
+    .reset-btn {
+      background: white;
+      color: #334155;
+      border: 1px solid #d5dce4;
+      border-radius: 5px;
+      padding: 9px 14px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .reset-btn:hover {
+      background: #edf0f4;
+    }
+
+    /* Delete button */
+
+    .delete-form {
+      margin: 0;
+    }
+
+    .delete-btn {
+      background: white;
+      color: #b91c1c;
+      border: 1px solid #e5b7b7;
+      border-radius: 5px;
+      padding: 9px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s,
+      border-color 0.15s;
+    }
+
+    .delete-btn:hover {
+      background: #fef2f2;
+      border-color: #b91c1c;
+    }
+
+    .protected-label {
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: #64748b;
+      text-decoration: none;
+      margin-top: 24px;
+      font-size: 13px;
+    }
+
+    .back-link:hover {
+      color: #263b55;
+    }
+
+    @media (max-width: 768px) {
+      .users-container {
+        padding: 0 16px;
+        margin-top: 24px;
+      }
+
+      .page-header h1 {
+        font-size: 25px;
+      }
+
+      .users-card .table tbody td,
+      .users-card .table thead th {
+        padding: 14px 16px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Shared navigation -->
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<main class="users-container">
+
+  <p class="breadcrumb-text">
+    StockFlow / User Management
+  </p>
+
+  <header class="page-header">
+
+    <div>
+      <h1>User management</h1>
+      <p>Manage user accounts and account access.</p>
+    </div>
+
+    <a th:href="@{/users/new}"
+       class="primary-btn">
+      + Create user
+    </a>
+
+  </header>
+
+  <!-- Success message -->
+  <div th:if="${success}"
+       class="alert alert-success"
+       role="alert"
+       th:text="${success}">
+  </div>
+
+  <!-- Error message -->
+  <div th:if="${error}"
+       class="alert alert-danger"
+       role="alert"
+       th:text="${error}">
+  </div>
+
+  <section class="users-card">
+
+    <div class="card-heading">
+
+      <h2>Registered users</h2>
+
+      <p>
+        View accounts, manage passwords and remove users.
+      </p>
+
+    </div>
+
+    <div class="table-responsive">
+
+      <table class="table table-hover">
+
+        <thead>
+        <tr>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Reset password</th>
+          <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+
+        <tr th:each="user : ${users}">
+
+          <!-- Username -->
+          <td class="username"
+              th:text="${user.username}">
+          </td>
+
+          <!-- Role -->
+          <td>
+            <span class="role-label"
+                  th:text="${user.authority == 'ROLE_ADMIN'
+                  ? 'Administrator' : 'Staff'}">
+            </span>
+          </td>
+
+          <!-- Account status -->
+          <td>
+            <span th:class="${user.enabled
+                  ? 'status-active'
+                  : 'status-inactive'}"
+                  th:text="${user.enabled
+                  ? 'Active' : 'Inactive'}">
+            </span>
+          </td>
+
+          <!-- Reset password -->
+          <td>
+
+            <form class="reset-form"
+                  th:action="@{/users/reset-password}"
+                  method="post"
+                  onsubmit="return confirm('Reset this user password?');">
+
+              <input type="hidden"
+                     name="username"
+                     th:value="${user.username}">
+
+              <input type="password"
+                     name="newPassword"
+                     class="password-input"
+                     placeholder="New password"
+                     aria-label="New password"
+                     minlength="8"
+                     autocomplete="new-password"
+                     required>
+
+              <button type="submit"
+                      class="reset-btn">
+                Reset
+              </button>
+
+            </form>
+
+          </td>
+
+          <!-- Delete user -->
+          <td>
+
+            <form th:unless="${#strings.equalsIgnoreCase(
+                              user.username, 'admin')}"
+                  class="delete-form"
+                  th:action="@{/users/delete}"
+                  method="post"
+                  onsubmit="return confirm('Are you sure you want to delete this user? This action cannot be undone.');">
+
+              <input type="hidden"
+                     name="username"
+                     th:value="${user.username}">
+
+              <button type="submit"
+                      class="delete-btn">
+                Delete
+              </button>
+
+            </form>
+
+            <!-- Protect default administrator -->
+            <span th:if="${#strings.equalsIgnoreCase(
+                          user.username, 'admin')}"
+                  class="protected-label">
+              Protected
+            </span>
+
+          </td>
+
+        </tr>
+
+        <!-- Empty table message -->
+        <tr th:if="${#lists.isEmpty(users)}">
+
+          <td colspan="5"
+              class="text-center text-muted py-4">
+            No registered users found.
+          </td>
+
+        </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+  <a th:href="@{/dashboard}"
+     class="back-link">
+    &larr; Back to dashboard
+  </a>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+</body>
+</html>

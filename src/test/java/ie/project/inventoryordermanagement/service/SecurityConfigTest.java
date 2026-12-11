@@ -1,12 +1,16 @@
-
 package ie.project.inventoryordermanagement.config;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
+
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabase;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseBuilder;
+import org.springframework.jdbc.datasource.embedded.EmbeddedDatabaseType;
 
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.test.context.support.WithMockUser;
@@ -53,15 +57,26 @@ class SecurityConfigTest {
                 .build();
     }
 
-    // Lightweight MVC configuration using real application security
+    // Test configuration using real application security
     @Configuration
     @EnableWebMvc
     @EnableWebSecurity
     @Import({SecurityConfig.class, TestController.class})
     static class TestConfig {
+
+        // Temporary H2 database for authentication tests
+        @Bean(destroyMethod = "shutdown")
+        public EmbeddedDatabase dataSource() {
+
+            return new EmbeddedDatabaseBuilder()
+                    .generateUniqueName(true)
+                    .setType(EmbeddedDatabaseType.H2)
+                    .addScript("classpath:schema.sql")
+                    .build();
+        }
     }
 
-    // Test endpoints without database dependencies
+    // Test endpoints without inventory database dependencies
     @RestController
     static class TestController {
 

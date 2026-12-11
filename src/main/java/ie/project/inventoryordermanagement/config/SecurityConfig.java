@@ -1,7 +1,7 @@
-
 package ie.project.inventoryordermanagement.config;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -9,16 +9,17 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
-import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.provisioning.InMemoryUserDetailsManager;
+import org.springframework.security.provisioning.JdbcUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
+
+import javax.sql.DataSource;
 
 @Configuration
 public class SecurityConfig {
 
-    // Load passwords from environment variables
+    // Load initial passwords from environment variables
     @Value("${ADMIN_PASSWORD}")
     private String adminPassword;
 
@@ -61,6 +62,12 @@ public class SecurityConfig {
                                 "/suppliers/**"
                         ).hasRole("ADMIN")
 
+                        // Only ADMIN can manage users
+                        .requestMatchers(
+                                "/users",
+                                "/users/**"
+                        ).hasRole("ADMIN")
+
                         // ADMIN and STAFF can view products
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -96,25 +103,40 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    // In-memory user accounts
+    // Database authentication and user management
     @Bean
-    public UserDetailsService userDetailsService(
+    @DependsOnDatabaseInitialization
+    public JdbcUserDetailsManager userDetailsService(
+            DataSource dataSource,
             PasswordEncoder passwordEncoder) {
 
-        // Admin account
-        UserDetails admin = User.builder()
-                .username("admin")
-                .password(passwordEncoder.encode(adminPassword))
-                .roles("ADMIN")
-                .build();
+        JdbcUserDetailsManager users =
+                new JdbcUserDetailsManager(dataSource);
 
-        // Staff account
-        UserDetails staff = User.builder()
-                .username("staff")
-                .password(passwordEncoder.encode(staffPassword))
-                .roles("STAFF")
-                .build();
+        // Create admin account if it does not exist
+        if (!users.userExists("admin")) {
 
-        return new InMemoryUserDetailsManager(admin, staff);
+            UserDetails admin = User.builder()
+                    .username("admin")
+                    .password(passwordEncoder.encode(adminPassword))
+                    .roles("ADMIN")
+                    .build();
+
+            users.createUser(admin);
+        }
+
+        // Create staff account if it does not exist
+        if (!users.userExists("staff")) {
+
+            UserDetails staff = User.builder()
+                    .username("staff")
+                    .password(passwordEncoder.encode(staffPassword))
+                    .roles("STAFF")
+                    .build();
+
+            users.createUser(staff);
+        }
+
+        return users;
     }
 }
